@@ -1,0 +1,2 @@
+# The Windows launchers are stored as ASCII with CRLF line endings.
+*.bat -text

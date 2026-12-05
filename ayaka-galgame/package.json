@@ -1,0 +1,18 @@
+{
+  "name": "ayaka-galgame",
+  "version": "1.2.0",
+  "description": "AYAKA 3D visual novel and local companion game",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.0.1",
+    "three": "0.170.0"
+  }
+}

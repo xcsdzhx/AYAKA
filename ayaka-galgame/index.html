@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雪霁初逢 · 神里绫华</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄</text></svg>">
+<link rel="stylesheet" href="./css/style.css">
+<link rel="stylesheet" href="./css/polish.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<div id="sky">
+  <div class="sky-day" style="opacity:1"></div>
+  <div class="sky-spring"></div>
+  <div class="sky-dusk"></div>
+  <div class="sky-festival"></div>
+  <div class="sky-night"></div>
+</div>
+<canvas id="stage"></canvas>
+<div id="vignette"></div>
+<div id="flash"></div>
+
+<!-- 加载画面 -->
+<div id="loading">
+  <div class="load-box">
+    <div class="load-emblem">❄</div>
+    <div class="load-title">雪霁初逢</div>
+    <div class="load-sub">— 神里绫华篇 —</div>
+    <div class="load-bar"><div id="load-fill"></div></div>
+    <div id="load-text">正在唤醒白鹭公主……</div>
+  </div>
+</div>
+
+<!-- 标题画面 -->
+<div id="title" class="hidden">
+  <div class="title-main">
+    <div class="title-eyebrow"><span>❄</span> A MOMENT WITH AYAKA</div>
+    <h1>雪霁初逢</h1>
+    <h2>— 神里绫华篇 —</h2>
+    <p class="title-description">雪落无声，与你相逢。</p>
+    <div class="menu">
+      <button id="btn-ai" class="primary"><span>与绫华相伴<small>谈心 · 自由对话</small></span><span class="menu-arrow" aria-hidden="true">↗</span></button>
+      <button id="btn-start"><span>初雪<small>开启一段故事</small></span><span class="menu-arrow" aria-hidden="true">→</span></button>
+      <button id="btn-continue"><span>续雪<small>继续上次的故事</small></span><span class="menu-arrow" aria-hidden="true">→</span></button>
+      <div class="menu-divider"></div>
+      <div class="menu-utilities">
+        <button id="btn-load-title">读取存档</button>
+        <button id="btn-ai-settings">AI 与语音设置</button>
+        <button id="btn-about">关于本作</button>
+      </div>
+    </div>
+    <div class="title-signature">神里绫华 <span>·</span> 白鹭霜华</div>
+  </div>
+  <div class="title-foot">非官方同人项目 · 角色版权归 miHoYo 所有</div>
+</div>
+
+<!-- 起名 -->
+<div id="name-modal" class="modal hidden">
+  <div class="modal-box">
+    <p>请问，该如何称呼您？</p>
+    <input id="name-input" maxlength="8" placeholder="旅行者">
+    <button id="name-ok">就这么定了</button>
+  </div>
+</div>
+
+<!-- 游戏内 UI -->
+<div id="game-ui" class="hidden">
+  <div id="topbar">
+    <button data-act="save">存档</button>
+    <button data-act="load">读档</button>
+    <button data-act="log">履历</button>
+    <button data-act="auto">自动</button>
+    <button data-act="mute">♪</button>
+    <button data-act="title">标题</button>
+  </div>
+  <div id="favor-chip" title="好感度">❄ <span id="favor-num">0</span></div>
+
+  <div id="dialog" class="hidden">
+    <div id="speaker"></div>
+    <div id="text"></div>
+    <div id="next-hint">▼</div>
+  </div>
+
+  <div id="choices" class="hidden"></div>
+
+  <div id="ai-bar" class="hidden">
+    <div id="scene-chips">
+      <button data-scene="yuki">❄ 雪庭</button>
+      <button data-scene="sakura">🌸 春樱</button>
+      <button data-scene="matsuri">🏮 祭典</button>
+      <button data-scene="yoru">🌙 雪夜</button>
+      <span class="chip-sep"></span>
+      <button id="ai-voice">🔊 语音</button>
+      <button id="ai-camera" title="按真实头部位置计算非对称投影；画面只在本机处理">📷 视角追踪</button>
+      <button id="ai-hologram" title="放大观察基线并锁定角色中心；靠近放大，远离缩小">◈ 全息视差</button>
+      <button id="ai-inspect" title="拖动画面绕模型旋转，上下拖动看俯仰，滚轮缩放">↻ 360°观察</button>
+      <button id="ai-settings-open">⚙ 设置</button>
+      <button id="ai-dance">💃 共舞</button>
+      <button id="ai-history">▤ 对话记录</button>
+      <button id="ai-clear">＋ 新对话</button>
+      <button id="ai-exit">回标题</button>
+    </div>
+    <div id="ai-status" class="hidden"></div>
+    <div id="tts-status" class="hidden"></div>
+    <button id="ai-memory-status" class="memory-save-status" type="button" title="点击重试保存" aria-live="polite">自动保存已开启</button>
+    <div id="ai-input-row">
+      <input id="ai-input" maxlength="200" placeholder="想对绫华说什么……（也可以直接点她的头）" autocomplete="off">
+      <button id="ai-send">传达</button>
+    </div>
+  </div>
+
+  <div id="face-tracking-hud" class="hidden" aria-live="polite">
+    <video id="face-tracking-video" muted playsinline></video>
+    <div id="face-hologram-state" class="hidden">◈ 增强</div>
+    <button id="face-calibrate" type="button" title="以当前人脸位置作为中心">重新居中</button>
+    <div class="face-tracking-state">
+      <span id="face-tracking-dot" data-state="off"></span>
+      <span id="face-tracking-status">视角追踪未开启</span>
+    </div>
+    <div class="face-tracking-privacy">画面仅在本机处理</div>
+  </div>
+</div>
+
+<!-- 履历 -->
+<div id="backlog" class="overlay hidden">
+  <div class="overlay-head"><span>对话履历</span><button class="overlay-close">×</button></div>
+  <div id="backlog-list"></div>
+</div>
+
+<!-- 存读档 -->
+<div id="saveload" class="overlay hidden">
+  <div class="overlay-head"><span id="sl-title">存档</span><button class="overlay-close">×</button></div>
+  <div id="slots"></div>
+</div>
+
+<!-- AI 设置 -->
+<div id="memory-backdrop" class="settings-backdrop hidden"></div>
+<div id="chat-memory" class="overlay memory-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="memory-heading">
+  <div class="overlay-head">
+    <div class="settings-heading"><span class="settings-eyebrow">OUR MEMORIES</span><h2 id="memory-heading">与你的每一次相伴</h2></div>
+    <button id="memory-close" class="overlay-close" type="button" aria-label="关闭对话记录">×</button>
+  </div>
+  <div class="memory-layout">
+    <aside><div class="memory-aside-heading">对话记录</div><nav id="memory-sessions" aria-label="已保存的对话"></nav><button id="memory-new" type="button">＋ 开始新对话</button></aside>
+    <section class="memory-detail" aria-label="对话内容">
+      <h3 id="memory-session-title">正在读取…</h3>
+      <button id="memory-older" class="hidden" type="button">查看更早的消息</button>
+      <div id="memory-messages" tabindex="0"></div>
+      <div id="memory-new-confirmation" class="hidden" role="group" aria-label="确认新对话">
+        <p>开始新的相伴？</p><small>当前对话会保留在记录中，随时可以回来继续。</small>
+        <div><button id="memory-cancel-new" type="button">继续当前对话</button><button id="memory-confirm-new" class="settings-primary" type="button">开始新对话</button></div>
+      </div>
+    </section>
+  </div>
+  <div class="memory-footer"><p id="memory-status" role="status"></p><button id="memory-continue" class="settings-primary" type="button">继续这段对话</button></div>
+</div>
+
+<div id="settings-backdrop" class="settings-backdrop hidden"></div>
+<div id="ai-settings" class="overlay settings-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+  <div class="overlay-head">
+    <div class="settings-heading"><span class="settings-eyebrow">PREFERENCES</span><h2 id="settings-heading">AI 与语音设置</h2></div>
+    <button class="overlay-close" aria-label="关闭设置">×</button>
+  </div>
+  <div class="settings-body">
+    <p class="settings-intro">选择对话的方式，也找到最舒服的倾听节奏。</p>
+    <div class="settings-grid">
+    <section class="settings-connection" aria-label="AI 连接设置">
+    <div class="settings-section-heading"><span class="settings-section-number">01</span><h3>对话连接</h3></div>
+    <div class="settings-mode" role="group" aria-label="运行方式">
+      <button id="settings-local" data-mode="local">电脑本地 · Ollama</button>
+      <button id="settings-cloud" data-mode="cloud">在线 API</button>
+    </div>
+
+    <label id="provider-row" class="settings-field">
+      <span>AI 服务</span>
+      <select id="settings-provider">
+        <option value="openai">ChatGPT / OpenAI</option>
+        <option value="deepseek">DeepSeek</option>
+        <option value="anthropic">Claude / Anthropic</option>
+        <option value="custom">其他 OpenAI 兼容接口</option>
+      </select>
+    </label>
+
+    <div class="settings-field settings-model-field">
+      <div class="settings-field-title">
+        <span>模型</span>
+        <span id="settings-model-count" class="settings-model-count hidden">0 个</span>
+      </div>
+      <div class="settings-inline">
+        <input id="settings-model" list="settings-model-list" aria-label="AI 模型名称" autocomplete="off" placeholder="选择或填写模型名称">
+        <datalist id="settings-model-list"></datalist>
+        <button id="settings-refresh-models" type="button">扫描本地模型</button>
+      </div>
+      <div id="settings-local-models" class="settings-model-browser hidden">
+        <div class="settings-model-toolbar">
+          <input id="settings-model-search" type="search" aria-label="搜索本地模型" autocomplete="off" placeholder="搜索已安装模型……">
+          <span>点击模型即可选择</span>
+        </div>
+        <div id="settings-model-cards" class="settings-model-cards" role="listbox" aria-label="已安装的 Ollama 模型"></div>
+      </div>
+      <small id="settings-model-note">Ollama 启动后会自动列出电脑中的全部模型。</small>
+    </div>
+
+    <label id="api-key-row" class="settings-field hidden">
+      <span>API Key</span>
+      <div class="settings-inline">
+        <input id="settings-api-key" type="password" autocomplete="new-password" placeholder="粘贴密钥；留空则保留原密钥">
+        <button id="settings-clear-key" type="button">清除</button>
+      </div>
+      <small>密钥只保存在本机 AYAKA/.private 中，网页无法直接读取。</small>
+    </label>
+
+    <details class="settings-advanced">
+      <summary>高级设置</summary>
+      <label class="settings-field">
+        <span>服务地址</span>
+        <input id="settings-base-url" autocomplete="off">
+      </label>
+      <div class="settings-two">
+        <label class="settings-field"><span>情绪丰富度</span><input id="settings-temperature" type="number" min="0" max="2" step="0.05"></label>
+        <label class="settings-field"><span>最长回复</span><input id="settings-max-tokens" type="number" min="80" max="2000" step="20"></label>
+      </div>
+    </details>
+    </section>
+
+    <section class="settings-voice" aria-labelledby="settings-voice-heading">
+      <div class="settings-section-heading"><span class="settings-section-number">02</span><h3 id="settings-voice-heading">绫华的声音</h3></div>
+      <div class="voice-card-emblem" aria-hidden="true">❄</div>
+      <p class="voice-card-name">神里绫华</p>
+      <p class="voice-card-subtitle">温柔一些，慢慢说给你听。</p>
+      <div class="speech-rate-heading"><label for="settings-speech-rate">语速</label><output id="settings-speech-rate-value" for="settings-speech-rate">1.00×</output></div>
+      <input id="settings-speech-rate" class="speech-rate-slider" type="range" min="0.70" max="1.30" step="0.05" value="1.00" aria-describedby="settings-voice-note">
+      <div class="speech-rate-labels"><span>舒缓</span><span>自然</span><span>轻快</span></div>
+      <div class="speech-rate-presets" role="group" aria-label="语速预设">
+        <button type="button" data-speech-rate="0.85">慢一点</button>
+        <button type="button" data-speech-rate="1.00" class="active">自然</button>
+        <button type="button" data-speech-rate="1.15">快一点</button>
+      </div>
+      <p class="voice-preview-text">“雪停了。想和我一起，到庭院里走走吗？”</p>
+      <div class="voice-actions">
+        <button id="settings-voice-preview" type="button"><span aria-hidden="true">▷</span> 试听语速</button>
+        <button id="settings-voice-save" type="button" class="settings-primary">保存语速</button>
+      </div>
+      <p id="settings-voice-note">调节说话节奏，保留原本的音高。</p>
+      <div id="settings-voice-status" class="voice-status" role="status" aria-live="polite">下一次语音回复会使用保存的语速。</div>
+    </section>
+    </div>
+
+    <section class="settings-gpu" aria-labelledby="settings-gpu-heading">
+      <div class="gpu-section-top">
+        <div class="settings-section-heading"><span class="settings-section-number">03</span><h3 id="settings-gpu-heading">显卡协同预算</h3></div>
+        <label class="gpu-toggle"><span>启用分配</span><input id="settings-gpu-enabled" type="checkbox" checked role="switch"><span class="gpu-switch-track" aria-hidden="true"></span></label>
+      </div>
+      <div class="gpu-budget-heading"><span>模型渲染优先</span><output id="settings-gpu-value" for="settings-gpu-share">语音 45% / 渲染余量 55%</output><span>语音合成优先</span></div>
+      <input id="settings-gpu-share" class="speech-rate-slider" type="range" min="20" max="80" step="5" value="45" aria-label="语音合成预算比例" aria-describedby="settings-gpu-note">
+      <div class="gpu-presets" role="group" aria-label="显卡分配预设"><button type="button" data-gpu-share="30">画面优先</button><button type="button" data-gpu-share="50">均衡</button><button type="button" data-gpu-share="70">语音优先</button></div>
+      <p id="settings-gpu-note">通过语音分块、计算间隙和渲染预算协同让出显卡；不是硬性使用率上限。画面优先可能延长语音等待。仅在语音生成时调节，动画和描边会保留。关闭后不主动分配。</p>
+      <div class="gpu-save-row"><div id="settings-gpu-status" class="voice-status" role="status" aria-live="polite">下一次语音生成生效，无需重启。</div><button id="settings-gpu-save" class="settings-primary" type="button">保存显卡分配</button></div>
+    </section>
+
+    <div class="settings-footer">
+    <div id="settings-status" class="settings-status" role="status" aria-live="polite">正在读取设置……</div>
+    <div class="settings-actions">
+      <button id="settings-save" class="settings-primary">保存</button>
+      <button id="settings-save-test">保存并测试连接</button>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- 关于 -->
+<div id="about" class="overlay hidden">
+  <div class="overlay-head"><span>关于本作</span><button class="overlay-close">×</button></div>
+  <div class="about-body">
+    <p><b>《雪霁初逢 · 神里绫华篇》</b></p>
+    <p>一部同人性质的 3D 恋爱小游戏，两种玩法：</p>
+    <p><b>谈心模式（AI）</b>：接入本地 Ollama，或 ChatGPT、DeepSeek、Claude 等在线 API，和绫华自由聊天——她记得你们聊过的话，会随对话切换表情和动作，好感度开局即满（恋人关系）。可随时切换 4 个场景：雪庭、春樱、祭典、雪夜。点击“AI 设置”即可选择服务和模型。</p>
+    <p><b>剧情模式</b>：共度雪后的一日，选择决定 4 种结局之一。</p>
+    <p><b>操作</b>：点击 / 空格推进剧情；谈心模式下输入后回车发送，点她的头有惊喜；点“📷 视角追踪”并授权摄像头，可让绫华和镜头轻微跟随你的脸部位置。识别完全在本机浏览器内完成，不上传或保存画面。</p>
+    <p><b>致谢</b>：模型提供 miHoYo，模型改造 观海（BiliBili：观海子）；渲染引擎 three.js（MMDLoader）。</p>
+    <p>请按角色与素材权利人的条款使用模型和贴图。<a href="https://github.com/xcsdzhx/AYAKA" target="_blank" rel="noopener noreferrer">项目源码与许可</a></p>
+  </div>
+</div>
+
+<!-- 结局卡片 -->
+<div id="end-card" class="hidden">
+  <div class="end-inner">
+    <div class="end-emblem">❄</div>
+    <div id="end-title"></div>
+    <div id="end-sub"></div>
+    <button id="end-back">回到标题</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="./vendor/three/examples/jsm/libs/ammo.wasm.js"></script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

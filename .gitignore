@@ -1,0 +1,52 @@
+# Local configuration and conversations
+.env
+.env.*
+.private/
+ai-config.json
+/Genshin_bert/config.yml
+*.log
+
+# Installed dependencies and runtime data
+node_modules/
+__pycache__/
+*.py[cod]
+*.pickle
+cmudict.rep
+.venv/
+venv/
+/runtime/
+/ayaka-galgame/vendor/
+/ayaka-tts/gpu-runtime/
+/Genshin_bert/bertvenv/
+/Genshin_bert/bert/*
+!/Genshin_bert/bert/bert_models.json
+/Genshin_bert/models/
+/Genshin_bert/emotional/
+
+# Model assets installed by the player
+/ayaka-galgame/assets/character/*
+!/ayaka-galgame/assets/character/README.md
+/ayaka-galgame/assets/models/*
+!/ayaka-galgame/assets/models/README.md
+/改模 神里*/
+*.pmx
+*.pmd
+*.pth
+*.safetensors
+*.onnx
+*.task
+*.wav
+*.whl
+
+# Local installer output and diagnostics
+/.update-backups/
+/.update-work/
+/.update-lock
+/updates/
+/preview/
+/.playwright-cli/
+/output/
+*.zip
+*.7z
+/ayaka-galgame/tools/*.png
+/ayaka-galgame/tools/*-profile*/

@@ -1,0 +1,72 @@
+{
+    "schema":  1,
+    "product":  "AYAKA-Galgame",
+    "version":  "1.0.0",
+    "files":  [
+                  {
+                      "path":  "ayaka-galgame/css/style.css",
+                      "size":  23283,
+                      "sha256":  "b467d79c57f2e0c6463049e401fcce1c27cea282d6b62c5bb7de486f8958a110"
+                  },
+                  {
+                      "path":  "ayaka-galgame/index.html",
+                      "size":  10017,
+                      "sha256":  "78eee6efe9f79a94355afed60fb2db0a4e7bdb74b111f9cfc4c564f1c9f333fa"
+                  },
+                  {
+                      "path":  "ayaka-galgame/js/actor.js",
+                      "size":  27068,
+                      "sha256":  "fd8ffde64f840de58249aee0794469b9b05ae47c186f6a62e6be52a4fac18287"
+                  },
+                  {
+                      "path":  "ayaka-galgame/js/ai.js",
+                      "size":  7540,
+                      "sha256":  "11b20b224c8f7c990fa029d237faabba4b03764d6266527501feb3ca79bc7e1b"
+                  },
+                  {
+                      "path":  "ayaka-galgame/js/engine.js",
+                      "size":  27994,
+                      "sha256":  "ad8ebdb290a7948cd957b3443f97f974bdf81dfdd6896bd73c49f1e663ede5c8"
+                  },
+                  {
+                      "path":  "ayaka-galgame/js/face-tracker.js",
+                      "size":  14491,
+                      "sha256":  "bd706773efc84e1d9b56a1add248ec4636383d780193edc0a2513bcb511e2b00"
+                  },
+                  {
+                      "path":  "ayaka-galgame/js/fx.js",
+                      "size":  9937,
+                      "sha256":  "15f00fae895cbc452c7991acb73fdb503a970a067ed393c0e6d39d3a0bb7b284"
+                  },
+                  {
+                      "path":  "ayaka-galgame/js/main.js",
+                      "size":  36325,
+                      "sha256":  "40cf2cda7488b8bdeb0fcf4b53a345b1734b7718877cc66804e2b8b2c3c5346d"
+                  },
+                  {
+                      "path":  "ayaka-galgame/js/settings.js",
+                      "size":  10929,
+                      "sha256":  "d94aecf639068eb00f35107cf9d8c4aa61e63a75215372d38e35a96a7c3d8084"
+                  },
+                  {
+                      "path":  "ayaka-galgame/js/story.js",
+                      "size":  19091,
+                      "sha256":  "d9a7ee221955016290be5b6230991c0809c4ea50003c3ecd3db9c89578f45f23"
+                  },
+                  {
+                      "path":  "ayaka-galgame/js/voice.js",
+                      "size":  5748,
+                      "sha256":  "c5da526f96eeceae74fecd1d27598668e1ac946aaba4f6821ebd622f869fc3a7"
+                  },
+                  {
+                      "path":  "ayaka-galgame/server.mjs",
+                      "size":  15856,
+                      "sha256":  "3c6480f3da5d48409db559887b1f9753c7deda8ea13343f82d0465fc2d43af98"
+                  },
+                  {
+                      "path":  "ayaka-tts/tts_server.py",
+                      "size":  24108,
+                      "sha256":  "f2880b9d4cd8fa266796899c7d94c9470c319be23626d81718f6e91d819558ea"
+                  }
+              ]
+}
