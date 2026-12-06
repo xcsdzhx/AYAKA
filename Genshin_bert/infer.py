@@ -9,6 +9,8 @@
 """
 
 import os
+from importlib import import_module
+
 import torch
 import commons
 from text import cleaned_text_to_sequence, get_bert
@@ -21,53 +23,23 @@ import utils
 from models import SynthesizerTrn
 from text.symbols import symbols
 
-from oldVersion.V220.models import SynthesizerTrn as V220SynthesizerTrn
-from oldVersion.V220.text import symbols as V220symbols
-from oldVersion.V210.models import SynthesizerTrn as V210SynthesizerTrn
-from oldVersion.V210.text import symbols as V210symbols
-from oldVersion.V200.models import SynthesizerTrn as V200SynthesizerTrn
-from oldVersion.V200.text import symbols as V200symbols
-from oldVersion.V111.models import SynthesizerTrn as V111SynthesizerTrn
-from oldVersion.V111.text import symbols as V111symbols
-from oldVersion.V110.models import SynthesizerTrn as V110SynthesizerTrn
-from oldVersion.V110.text import symbols as V110symbols
-from oldVersion.V101.models import SynthesizerTrn as V101SynthesizerTrn
-from oldVersion.V101.text import symbols as V101symbols
-
-from oldVersion import V111, V110, V101, V200, V210, V220
-
 # 当前版本信息
 latest_version = "2.3"
 
-# 版本兼容
-SynthesizerTrnMap = {
-    "2.2": V220SynthesizerTrn,
-    "2.1": V210SynthesizerTrn,
-    "2.0.2-fix": V200SynthesizerTrn,
-    "2.0.1": V200SynthesizerTrn,
-    "2.0": V200SynthesizerTrn,
-    "1.1.1-fix": V111SynthesizerTrn,
-    "1.1.1": V111SynthesizerTrn,
-    "1.1": V110SynthesizerTrn,
-    "1.1.0": V110SynthesizerTrn,
-    "1.0.1": V101SynthesizerTrn,
-    "1.0": V101SynthesizerTrn,
-    "1.0.0": V101SynthesizerTrn,
-}
-
-symbolsMap = {
-    "2.2": V220symbols,
-    "2.1": V210symbols,
-    "2.0.2-fix": V200symbols,
-    "2.0.1": V200symbols,
-    "2.0": V200symbols,
-    "1.1.1-fix": V111symbols,
-    "1.1.1": V111symbols,
-    "1.1": V110symbols,
-    "1.1.0": V110symbols,
-    "1.0.1": V101symbols,
-    "1.0": V101symbols,
-    "1.0.0": V101symbols,
+# 旧版有自己的 tokenizer。只有确实运行旧模型时才加载它们。
+_LEGACY_MODULES = {
+    "2.2": "V220",
+    "2.1": "V210",
+    "2.0.2-fix": "V200",
+    "2.0.1": "V200",
+    "2.0": "V200",
+    "1.1.1-fix": "V111",
+    "1.1.1": "V111",
+    "1.1": "V110",
+    "1.1.0": "V110",
+    "1.0.1": "V101",
+    "1.0": "V101",
+    "1.0.0": "V101",
 }
 
 
@@ -84,8 +56,11 @@ symbolsMap = {
 
 def get_net_g(model_path: str, version: str, device: str, hps):
     if version != latest_version:
-        net_g = SynthesizerTrnMap[version](
-            len(symbolsMap[version]),
+        module = f"oldVersion.{_LEGACY_MODULES[version]}"
+        model_type = import_module(f"{module}.models").SynthesizerTrn
+        legacy_symbols = import_module(f"{module}.text").symbols
+        net_g = model_type(
+            len(legacy_symbols),
             hps.data.filter_length // 2 + 1,
             hps.train.segment_size // hps.data.hop_length,
             n_speakers=hps.data.n_speakers,
@@ -167,36 +142,12 @@ def infer(
     style_text=None,
     style_weight=0.7,
 ):
-    # 2.2版本参数位置变了
-    inferMap_V4 = {
-        "2.2": V220.infer,
-    }
-    # 2.1 参数新增 emotion reference_audio skip_start skip_end
-    inferMap_V3 = {
-        "2.1": V210.infer,
-    }
-    # 支持中日英三语版本
-    inferMap_V2 = {
-        "2.0.2-fix": V200.infer,
-        "2.0.1": V200.infer,
-        "2.0": V200.infer,
-        "1.1.1-fix": V111.infer_fix,
-        "1.1.1": V111.infer,
-        "1.1": V110.infer,
-        "1.1.0": V110.infer,
-    }
-    # 仅支持中文版本
-    # 在测试中，并未发现两个版本的模型不能互相通用
-    inferMap_V1 = {
-        "1.0.1": V101.infer,
-        "1.0": V101.infer,
-        "1.0.0": V101.infer,
-    }
     version = hps.version if hasattr(hps, "version") else latest_version
     # 非当前版本，根据版本号选择合适的infer
-    if version != latest_version:
-        if version in inferMap_V4.keys():
-            return inferMap_V4[version](
+    if version in _LEGACY_MODULES:
+        legacy = import_module(f"oldVersion.{_LEGACY_MODULES[version]}")
+        if version == "2.2":
+            return legacy.infer(
                 text,
                 emotion,
                 sdp_ratio,
@@ -214,8 +165,8 @@ def infer(
                 style_text,
                 style_weight,
             )
-        if version in inferMap_V3.keys():
-            return inferMap_V3[version](
+        if version == "2.1":
+            return legacy.infer(
                 text,
                 sdp_ratio,
                 noise_scale,
@@ -233,8 +184,9 @@ def infer(
                 style_text,
                 style_weight,
             )
-        if version in inferMap_V2.keys():
-            return inferMap_V2[version](
+        if _LEGACY_MODULES[version] != "V101":
+            legacy_infer = legacy.infer_fix if version == "1.1.1-fix" else legacy.infer
+            return legacy_infer(
                 text,
                 sdp_ratio,
                 noise_scale,
@@ -246,18 +198,17 @@ def infer(
                 net_g,
                 device,
             )
-        if version in inferMap_V1.keys():
-            return inferMap_V1[version](
-                text,
-                sdp_ratio,
-                noise_scale,
-                noise_scale_w,
-                length_scale,
-                sid,
-                hps,
-                net_g,
-                device,
-            )
+        return legacy.infer(
+            text,
+            sdp_ratio,
+            noise_scale,
+            noise_scale_w,
+            length_scale,
+            sid,
+            hps,
+            net_g,
+            device,
+        )
     # 在此处实现当前版本的推理
     # emo = get_emo_(reference_audio, emotion, sid)
     # if isinstance(reference_audio, np.ndarray):

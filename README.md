@@ -4,6 +4,10 @@
 
 ## Windows 首次启动
 
+直接下载 [Windows x64 便携包](https://github.com/xcsdzhx/AYAKA/releases/download/v1.2.1/AYAKA_1.2.1_Windows_x64.zip)，完整解压后双击 `Start_AYAKA.bat`。这个 ZIP 已含 Node.js、网页依赖和摄像头模型。自备素材的安装说明见 [发布页](https://github.com/xcsdzhx/AYAKA/releases/tag/v1.2.1) 和下文。
+
+如果需要开发源码，可以按以下方式启动：
+
 1. 安装 [Node.js 22 或更新版本](https://nodejs.org/)，并使用支持 WebGL 的浏览器。
 2. 在 GitHub 的 **Code → Download ZIP** 下载并完整解压源码，也可以克隆仓库。
 3. 双击仓库根目录的 `Start_AYAKA.bat`。首次启动会通过 npm 下载锁定的网页依赖，随后打开游戏。
@@ -34,7 +38,7 @@ npm.cmd --prefix ayaka-galgame start
 | `Genshin_bert/` | Bert-VITS2 推理源码与文本处理 |
 | `updater/` | Windows 更新打包、校验、安装和回退工具 |
 
-已有便携版的玩家可以通过版本页获取对应的累计更新包。解压更新包后执行 `Install_Update.bat` 并选择原 AYAKA 目录。首次安装使用上面的源码启动流程。[历史更新包](https://github.com/xcsdzhx/AYAKA/releases/tag/v1.2.0)
+已有便携版的玩家可以通过版本页获取对应的累计更新包。解压更新包后执行 `Install_Update.bat` 并选择原 AYAKA 目录。首次安装使用上面的 Windows 便携包。[历史更新包](https://github.com/xcsdzhx/AYAKA/releases/tag/v1.2.0)
 
 ## 许可
 
