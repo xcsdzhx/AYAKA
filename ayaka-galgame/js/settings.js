@@ -1,4 +1,6 @@
 // 非技术化 AI 设置页：选择本地 Ollama 或云端 API，并自动发现 Ollama 全部模型。
+import { speakLocalChinese } from './system-voice.js';
+
 const $ = (s) => document.querySelector(s);
 
 const MODEL_HINTS = {
@@ -199,6 +201,8 @@ export class AISettingsUI {
     this.previewToken++;
     // 停止试听只取消播放意图；后台推理无法由浏览器 abort 中断，等待响应后再释放渲染预算。
     this.previewController = null;
+    this.previewLocal?.abort();
+    this.previewLocal = null;
     this.previewAudio?.pause();
     this.previewAudio = null;
     if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
@@ -208,7 +212,7 @@ export class AISettingsUI {
   }
 
   async previewVoice() {
-    if (this.previewController || this.previewAudio) {
+    if (this.previewController || this.previewAudio || this.previewLocal) {
       this._stopPreview(); this._voiceStatus('试听已停止。'); return;
     }
     const token = ++this.previewToken;
@@ -216,14 +220,23 @@ export class AISettingsUI {
     this.onPreviewStart?.();
     this.pendingPreviewSynthesis++;
     this._setPreviewBusy(true);
+    let synthesizing = true;
+    const endSynthesis = () => {
+      if (!synthesizing) return;
+      synthesizing = false;
+      this.pendingPreviewSynthesis = Math.max(0, this.pendingPreviewSynthesis - 1);
+      this._setPreviewBusy(this.pendingPreviewSynthesis > 0);
+    };
     const button = $('#settings-voice-preview');
+    const text = '雪停了。想和我一起，到庭院里走走吗？';
+    const rate = Number($('#settings-speech-rate').value);
     button.textContent = '■ 准备试听…';
     button.classList.add('previewing');
-    this._voiceStatus('正在准备绫华的声音，首次试听可能需要稍等。');
+    this._voiceStatus('正在准备试听。');
     try {
       const r = await fetch('/api/tts', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: '雪停了。想和我一起，到庭院里走走吗？', emotion: '微笑', speechRate: Number($('#settings-speech-rate').value) }),
+        body: JSON.stringify({ text, emotion: '微笑', speechRate: rate }),
         signal: this.previewController.signal,
       });
       if (!r.ok) {
@@ -248,13 +261,25 @@ export class AISettingsUI {
       if (token !== this.previewToken) return;
       button.textContent = '■ 停止试听';
       this._voiceStatus(`正在试听 ${Number($('#settings-speech-rate').value).toFixed(2)}× 语速。`);
-    } catch (e) {
+    } catch {
       if (token !== this.previewToken) return;
+      endSynthesis();
       this._stopPreview();
-      this._voiceStatus(`暂时无法试听：${e.message}`, false);
+      const fallbackToken = this.previewToken;
+      const controller = new AbortController();
+      this.previewLocal = controller;
+      button.textContent = '■ 停止试听';
+      button.classList.add('previewing');
+      const result = await speakLocalChinese(text, rate, {
+        signal: controller.signal,
+        onStart: () => this._voiceStatus(`正在用本机普通话音色试听 ${rate.toFixed(2)}× 语速。`),
+      });
+      if (fallbackToken !== this.previewToken) return;
+      this._stopPreview();
+      this._voiceStatus(result === 'played' ? '本机普通话试听结束。'
+        : '暂时无法试听。请安装系统普通话音色，或启动 Bert-VITS2。', result === 'played');
     } finally {
-      this.pendingPreviewSynthesis = Math.max(0, this.pendingPreviewSynthesis - 1);
-      this._setPreviewBusy(this.pendingPreviewSynthesis > 0);
+      endSynthesis();
     }
   }
 

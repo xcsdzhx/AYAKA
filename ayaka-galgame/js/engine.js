@@ -46,6 +46,7 @@ export class Engine {
         this.voice.stop();
         clearTimeout(this._restTimer);
         this.stage.actor.clearVoice();
+        this.stage.actor.speak(false);
         this.stage.actor.setInteractionState('idle');
       },
       onPreviewBusy: () => this._syncTTSBudget(),
@@ -323,10 +324,13 @@ export class Engine {
     this.voice.speak(text, emotion, {
       onSynthesisStart: () => this._syncTTSBudget(),
       onSynthesisEnd: () => this._syncTTSBudget(),
-      onStart: () => a.setInteractionState('speaking'),
+      onStart: (_duration, source) => {
+        a.setInteractionState('speaking');
+        if (source === 'system') a.speak(true);
+      },
       onLevel: (lv, shape) => a.setVoiceLevel(lv, shape),
       // 说完不立刻切表情，隔一小段随机时间自然地"松弛"下来，别太规律
-      onEnd: () => { a.clearVoice(); clearTimeout(this._restTimer); this._restTimer = setTimeout(toRest, 350 + Math.random() * 400); },
+      onEnd: () => { a.clearVoice(); a.speak(false); clearTimeout(this._restTimer); this._restTimer = setTimeout(toRest, 350 + Math.random() * 400); },
       onError: () => { a.clearVoice(); toRest(); this.refreshTTS(); },
     });
   }
@@ -335,7 +339,7 @@ export class Engine {
     const on = !this.voice.enabled;
     this.voice.setEnabled(on);
     if (btn) { btn.classList.toggle('off', !on); btn.textContent = on ? '🔊 语音' : '🔇 语音'; }
-    if (!on) this.stage.actor.clearVoice();
+    if (!on) { this.stage.actor.clearVoice(); this.stage.actor.speak(false); }
     else { this.voice.unlock(); this.refreshTTS(); }
   }
 
@@ -389,18 +393,18 @@ export class Engine {
 
   async refreshTTS(manual = false) {
     const btn = $('#ai-voice');
-    if (btn) { btn.classList.toggle('off', !this.voice.enabled); btn.textContent = this.voice.enabled ? '🔊 语音' : '🔇 语音'; }
-    if (!this.voice.enabled) return;
-    const st = await this.voice.status();
     const bar = $('#tts-status');
-    if (!bar) return;
+    if (btn) { btn.classList.toggle('off', !this.voice.enabled); btn.textContent = this.voice.enabled ? '🔊 语音' : '🔇 语音'; }
+    if (!bar || !this.voice.enabled) { bar?.classList.add('hidden'); return; }
+    const st = await this.voice.status();
+    if (!this.voice.enabled) return;
     if (st.ok) {
       bar.classList.add('hidden');
       if (manual) this._toast('❄ 语音已就绪');
     } else {
-      bar.textContent = st.error && st.error.includes('尚未')
-        ? '🎤 绫华的嗓音正在准备中……（语音模型加载约需十几秒，稍候即可听到）'
-        : '🎤 语音服务未连接：请确认 start_tts 窗口已启动（首次加载约 10 余秒）。点此重试';
+      bar.textContent = st.localVoice
+        ? '🎤 使用本机普通话音色。配置 Bert-VITS2 后会优先使用自备音色。'
+        : '暂用文字。安装系统普通话语音或启动 Bert-VITS2 后可朗读。';
       bar.classList.remove('hidden');
     }
   }
@@ -436,6 +440,7 @@ export class Engine {
     if (!presetText) input.value = '';
     this.voice.stop();
     this.stage.actor.clearVoice();
+    this.stage.actor.speak(false);
     clearTimeout(this._restTimer);
     this.stage.actor.setExpression('calm');
     this.stage.actor.setPose('stand');

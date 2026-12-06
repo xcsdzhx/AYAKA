@@ -5,14 +5,10 @@ import { MMDAnimationHelper } from 'three/addons/animation/MMDAnimationHelper.js
 import { TGALoader } from 'three/addons/loaders/TGALoader.js';
 import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 import { Actor } from './actor.js';
+import { DemoActor } from './demo-actor.js';
 import { SnowFX, Fireworks, AudioFX } from './fx.js';
 import { Engine } from './engine.js';
 import { FaceTracking } from './face-tracker.js';
-
-const LOCAL_MODEL_URL = './assets/character/model.pmx';
-const PORTABLE_MODEL_URL = encodeURI(
-  '../改模 神里 一测还原版（增加内测贴图替换版）_by_alutiya_788da0d0560efc73c7a0cab3bd0dab6e (1)/神里 内测还原/神里绫华.pmx'
-);
 
 // ---------- 渲染器 / 场景 ----------
 const canvas = document.getElementById('stage');
@@ -305,15 +301,15 @@ class CameraDirector {
       event.stopImmediatePropagation();
     }, { passive: false, capture: true });
   }
-  computePresets(headY) {
+  computePresets(headY, { closeScale = 1, titleDistance = 38 } = {}) {
     const H = headY;
     this.presets = {
-      title: { pos: [10, H * 0.60, 38], tgt: [-4.5, H * 0.55, 0] },
+      title: { pos: [10, H * 0.60, titleDistance], tgt: [-4.5, H * 0.55, 0] },
       full:  { pos: [0, H * 0.58, 42], tgt: [0, H * 0.52, 0] },
       mid:   { pos: [0, H * 0.82, 24], tgt: [0, H * 0.78, 0] },
-      bust:  { pos: [0, H * 0.95, 14.5], tgt: [0, H * 0.94, 0] },
-      face:  { pos: [1.6, H * 1.0, 8.2], tgt: [0, H * 1.0, 0] },
-      side:  { pos: [8, H * 0.9, 13], tgt: [0, H * 0.9, 0] },
+      bust:  { pos: [0, H * 0.95, 14.5 * closeScale], tgt: [0, H * 0.94, 0] },
+      face:  { pos: [1.6, H * 1.0, 8.2 * closeScale], tgt: [0, H * 1.0, 0] },
+      side:  { pos: [8, H * 0.9, 13 * closeScale], tgt: [0, H * 0.9, 0] },
     };
     this.headY = H;
     this.inspectionCenter.set(0, H * 0.50, 0);
@@ -578,6 +574,7 @@ async function loadAmmo() {
 
 const helper = new MMDAnimationHelper();
 let actor = null;
+let pmxActive = false;
 const faceTracking = new FaceTracking({
   onPose: (pose) => {
     director.setFaceTracking(pose);
@@ -696,21 +693,29 @@ function updatePhysics(dt) {
 }
 
 async function boot() {
-  let modelUrl;
-  for (const candidate of [LOCAL_MODEL_URL, PORTABLE_MODEL_URL]) {
-    const response = await fetch(candidate, { method: 'HEAD' }).catch(() => null);
-    if (response?.ok) { modelUrl = candidate; break; }
-  }
-  if (!modelUrl) {
-    loadText.textContent = '请将有权使用的 PMX 放到 ayaka-galgame/assets/character/model.pmx，并保留贴图目录。';
-    return;
-  }
-  const physicsOK = await loadAmmo();
   const loader = new MMDLoader(manager);
-  loader.load(modelUrl, (mesh) => {
-    mesh.position.y = 0;
-    scene.add(mesh);
-    actor = new Actor(mesh);
+  const modelInfo = await fetch('/api/character-models', { signal: AbortSignal.timeout(1500) })
+    .then(response => response.ok ? response.json() : null).catch(() => null);
+  let loadedActor;
+  for (const candidate of modelInfo?.models || []) {
+    try {
+      const mesh = await loader.loadAsync(candidate);
+      loadedActor = new Actor(mesh);
+      break;
+    } catch (error) {
+      console.warn('无法加载此 PMX，继续查找可用模型。', error);
+    }
+  }
+  pmxActive = Boolean(loadedActor);
+  const physicsOK = pmxActive && await loadAmmo();
+  actor = loadedActor || new DemoActor();
+  const mesh = actor.mesh;
+  mesh.position.y = 0;
+  scene.add(mesh);
+  mesh.updateMatrixWorld(true);
+  const head = pmxActive ? mesh.skeleton.getBoneByName('頭') : actor.head;
+  const headY = head?.getWorldPosition(new THREE.Vector3()).y || 17;
+  if (pmxActive) {
     try {
       helper.add(mesh, { physics: physicsOK });
       if (physicsOK) configurePhysics(mesh);
@@ -718,45 +723,32 @@ async function boot() {
       console.warn('物理初始化失败，改为无物理模式', e);
       try { helper.add(mesh, { physics: false }); } catch {}
     }
-    // 计算镜头基准（头部高度）
-    mesh.updateMatrixWorld(true);
-    const head = mesh.skeleton.getBoneByName('頭');
-    const hp = new THREE.Vector3();
-    if (head) head.getWorldPosition(hp);
-    director.computePresets(hp.y || 17);
-    director.to('title');
-    director.cur.pos.set(-20, hp.y * 1.2, 55);
-
     // 物理预热（隐藏阶段跑几十帧，让头发裙摆自然垂落）
     for (let i = 0; i < 70; i++) { actor.update(PHYSICS_STEP, camera); helper.update(PHYSICS_STEP); }
     physicsWakeTime = 0;
     freezePhysics();
     physicsAccumulator = 0;
-
-    // 就绪 → 显示标题
-    setTimeout(() => {
-      document.getElementById('loading').classList.add('hidden');
-      document.getElementById('title').classList.remove('hidden');
-    }, 250);
-
-    if (new URLSearchParams(location.search).has('debug')) {
-      window.APP = {
-        scene, camera, actor, helper, director, engine, faceTracking, THREE,
-        gpuBudget: () => ({ ...gpuAllocation, synthesisBusy: ttsRenderBudget, fps: renderFPS,
-          pixelRatio: renderer.getPixelRatio(), outline: effect.enabled !== false }),
-        physicsDebug: () => ({
-          frozen: physicsFrozen,
-          wakeTime: physicsWakeTime,
-          accumulator: physicsAccumulator,
-          dynamicBodies: dynamicBodies.length,
-        }),
-      };
-      console.log('morphs:', Object.keys(mesh.morphTargetDictionary));
-    }
-  }, undefined, (e) => {
-    loadText.textContent = '模型加载失败，请查看控制台 (F12)';
-    console.error(e);
-  });
+  }
+  director.computePresets(headY, pmxActive ? {} : { closeScale: 1.45, titleDistance: 45 });
+  director.to('title');
+  director.cur.pos.set(-20, headY * 1.2, 55);
+  document.getElementById('demo-model-note').classList.toggle('hidden', pmxActive);
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('title').classList.remove('hidden');
+  if (new URLSearchParams(location.search).has('debug')) {
+    window.APP = {
+      scene, camera, actor, helper, director, engine, faceTracking, THREE,
+      modelMode: pmxActive ? 'pmx' : 'demo',
+      gpuBudget: () => ({ ...gpuAllocation, synthesisBusy: ttsRenderBudget, fps: renderFPS,
+        pixelRatio: renderer.getPixelRatio(), outline: effect.enabled !== false }),
+      physicsDebug: () => ({
+        frozen: physicsFrozen,
+        wakeTime: physicsWakeTime,
+        accumulator: physicsAccumulator,
+        dynamicBodies: dynamicBodies.length,
+      }),
+    };
+  }
 }
 
 // ---------- 场景（AI 模式可切换） ----------
@@ -841,7 +833,7 @@ function animate(now = performance.now()) {
   if (moodTween) moodTween(dt);
   if (actor) {
     actor.update(dt, camera);
-    updatePhysics(dt);
+    if (pmxActive) updatePhysics(dt);
   }
   snow.update(dt);
   fireworks.update(dt);

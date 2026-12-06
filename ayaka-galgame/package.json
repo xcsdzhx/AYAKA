@@ -1,6 +1,6 @@
 {
   "name": "ayaka-galgame",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "AYAKA 3D visual novel and local companion game",
   "private": true,
   "scripts": {

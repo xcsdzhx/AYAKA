@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MemoryStore } from './js/memory-store.mjs';
+import { CHARACTER_FILES } from './js/character-files.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -392,6 +393,7 @@ async function handleTTS(req, res) {
   const body = await readBody(req);
   body.speechRate = speechRate(body.speechRate ?? cfg.speechRate);
   body.gpuAllocation = cfg.gpuAllocation;
+  res.setHeader('X-Ayaka-Speech-Rate', String(body.speechRate));
   try {
     const r = await fetch(endpoint(cfg.ttsUrl, '/tts'), {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -427,6 +429,11 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     const p0 = decodeURIComponent(url.pathname);
     if (p0.startsWith('/api/') && req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return json(res, 403, { error: '仅允许从游戏页面访问本机接口' });
+    if (p0 === '/api/character-models' && req.method === 'GET') {
+      const models = CHARACTER_FILES.filter(file =>
+        fs.statSync(path.join(ROOT, file), { throwIfNoEntry: false })?.isFile());
+      return json(res, 200, { models: models.map(file => encodeURI('/' + file)) });
+    }
     if (p0 === '/api/memory' || p0.startsWith('/api/memory/')) return await handleMemory(req, res, p0, url);
     if (p0 === '/api/chat' && req.method === 'POST') return await handleChat(req, res);
     if (p0 === '/api/status') return await handleStatus(res);

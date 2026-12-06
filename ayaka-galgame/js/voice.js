@@ -1,4 +1,6 @@
 // 绫华语音：调用 /api/tts 合成，用 WebAudio 播放并按实时音量驱动口型
+import { localChineseVoice, speakLocalChinese } from './system-voice.js';
+
 export class Voice {
   constructor() {
     this.enabled = localStorage.getItem('ayaka_voice_off') !== '1';
@@ -11,6 +13,7 @@ export class Voice {
     this._env = 0;         // 音量包络(平滑)，避免口型/动作跟随原始 RMS 抖动
     this._shape = { round: 0, wide: 0 };
     this.pendingSynthesis = 0;
+    this.speechRate = 1;
   }
 
   unlock() {
@@ -28,7 +31,7 @@ export class Voice {
         this.gain.connect(this.ctx.destination);
       } catch (e) { console.warn('voice ctx fail', e); }
     }
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
   }
 
   setEnabled(on) {
@@ -42,20 +45,24 @@ export class Voice {
       const r = await fetch('/api/tts-status');
       const j = await r.json();
       this.available = !!j.ok;
-      return j;
+      this.speechRate = Number(j.speechRate) || this.speechRate;
+      return { ...j, localVoice: !!localChineseVoice() };
     } catch (e) {
       this.available = false;
-      return { ok: false, error: String(e) };
+      return { ok: false, localVoice: !!localChineseVoice(), error: String(e) };
     }
   }
 
   stop() {
     this.token++;
+    this.systemPlayback?.abort();
+    this.systemPlayback = null;
     if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
     if (this.cur) {
       try { this.cur.onended = null; this.cur.stop(); } catch {}
       this.cur = null;
     }
+    this.finishWav?.();
   }
 
   /**
@@ -84,6 +91,7 @@ export class Voice {
         body: JSON.stringify({ text, emotion }),
       });
       if (my !== this.token) return; // 已被新的播放取代
+      this.speechRate = Number(r.headers.get('X-Ayaka-Speech-Rate')) || this.speechRate;
       if (!r.ok) {
         let msg = `TTS ${r.status}`;
         try { msg = (await r.json()).error || msg; } catch {}
@@ -103,13 +111,15 @@ export class Voice {
       handlers.onStart && handlers.onStart(audioBuf.duration);
 
       await new Promise((resolve) => {
+        const finish = () => { this.finishWav = null; resolve(); };
+        this.finishWav = finish;
         src.onended = () => {
           if (my !== this.token) return;
           if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
           handlers.onLevel && handlers.onLevel(0, { round: 0, wide: 0 });
           handlers.onEnd && handlers.onEnd('done');
           this.cur = null;
-          resolve();
+          finish();
         };
         const tick = () => {
           if (my !== this.token) { resolve(); return; }
@@ -145,7 +155,19 @@ export class Voice {
     } catch (e) {
       if (my !== this.token) return;
       this.available = false;
-      console.warn('voice speak fail:', e);
+      endSynthesis();
+      const controller = new AbortController();
+      this.systemPlayback = controller;
+      const result = await speakLocalChinese(text, this.speechRate, {
+        signal: controller.signal,
+        onStart: () => { if (my === this.token) handlers.onStart?.(null, 'system'); },
+      });
+      if (my !== this.token || result === 'cancelled') return;
+      this.systemPlayback = null;
+      if (result === 'played') {
+        handlers.onEnd?.('done');
+        return;
+      }
       handlers.onError && handlers.onError(e);
       handlers.onEnd && handlers.onEnd('error');
     } finally {
