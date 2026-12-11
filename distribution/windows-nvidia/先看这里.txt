@@ -1,0 +1,13 @@
+AYAKA 独立显卡版（仅 NVIDIA CUDA，AMD 独显不能用）
+
+1. 完整解压此小包到新文件夹，双击 Install_AYAKA.bat。
+2. 安装器会先检查 NVIDIA 显卡和驱动，再从 GitHub 下载游戏运行文件、从 PyTorch 官方下载 CUDA 13.0 语音依赖。下载总量约 2.28 GB，建议留出至少 15 GB 空间。无需单独安装 Python 或 CUDA Toolkit。
+3. 安装器会执行一次真实 CUDA 运算。通过并看到 Installed successfully 后，双击 AYAKA 文件夹里的 Start_AYAKA.bat。
+
+语音运行环境已经随安装准备。需要本地专属音色时，按安装目录的 README-Windows.md 准备中文 BERT 和有权使用的角色、音色文件。
+
+AMD 独显、只有核显，或 NVIDIA 显卡、驱动不支持这套环境时，请改下「CPU 推理版（无独立显卡下这个）」。CPU 版的语音用 CPU 推理，游戏画面仍可以用兼容显卡渲染。
+
+下载中断可再次运行安装。已经有游戏与语音基础 ZIP 时，可以把它们原样放到 Install_AYAKA.bat 同一层，安装器会校验并复用。
+
+这个安装不会修改旧的 AYAKA 目录，不安装系统组件，也不申请管理员权限。

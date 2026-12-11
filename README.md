@@ -4,7 +4,12 @@
 
 ## Windows 首次启动
 
-直接下载 [Windows x64 便携包](https://github.com/xcsdzhx/AYAKA/releases/download/v1.2.1/AYAKA_1.2.1_Windows_x64.zip)，完整解压后双击 `Start_AYAKA.bat`。这个 ZIP 已含 Node.js、网页依赖和摄像头模型。自备素材的安装说明见 [发布页](https://github.com/xcsdzhx/AYAKA/releases/tag/v1.2.1) 和下文。
+Windows x64 只需选一个联网安装包：
+
+- [CPU 推理版（无独立显卡下这个）](https://github.com/xcsdzhx/AYAKA/releases/download/v1.2.1/AYAKA_1.2.1_Setup_Windows_x64.zip)：语音由 CPU 推理，约 361 MB。AMD 独显也选这个版本，3D 画面仍可用兼容显卡渲染。
+- [独立显卡版（仅 NVIDIA CUDA，AMD 独显不能用）](https://github.com/xcsdzhx/AYAKA/releases/download/v1.2.1/AYAKA_1.2.1_NVIDIA_CUDA_Windows_x64.zip)：需要支持 CUDA 13 的 NVIDIA 显卡及驱动。安装器从 PyTorch 官方下载校验过的 cuda 依赖，合计约 2.28 GB，通过 CUDA 测试后才完成安装。
+
+解压到新文件夹，双击 `Install_AYAKA.bat`，安装成功后打开 `AYAKA/Start_AYAKA.bat`。不需要另装 Python 或 Node.js。专属角色、贴图和音色需另备获准使用的素材；谈心仍需选择自己的 AI 后端。旧版组件下载及相关说明见 [v1.2.1 发布页](https://github.com/xcsdzhx/AYAKA/releases/tag/v1.2.1)。
 
 如果需要开发源码，可以按以下方式启动：
 
@@ -38,7 +43,7 @@ npm.cmd --prefix ayaka-galgame start
 | `Genshin_bert/` | Bert-VITS2 推理源码与文本处理 |
 | `updater/` | Windows 更新打包、校验、安装和回退工具 |
 
-已有便携版的玩家可以通过版本页获取对应的累计更新包。解压更新包后执行 `Install_Update.bat` 并选择原 AYAKA 目录。首次安装使用上面的 Windows 便携包。[历史更新包](https://github.com/xcsdzhx/AYAKA/releases/tag/v1.2.0)
+已有便携版的玩家可以通过版本页获取对应的累计更新包。解压更新包后执行 `Install_Update.bat` 并选择原 AYAKA 目录。首次安装请选择上面对应的 Windows 版本。[历史更新包](https://github.com/xcsdzhx/AYAKA/releases/tag/v1.2.0)
 
 ## 许可
 
