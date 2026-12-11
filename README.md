@@ -6,10 +6,14 @@
 
 Windows x64 只需选一个联网安装包：
 
-- [CPU 推理版（无独立显卡下这个）](https://github.com/xcsdzhx/AYAKA/releases/download/v1.2.1/AYAKA_1.2.1_Setup_Windows_x64.zip)：语音由 CPU 推理，约 361 MB。AMD 独显也选这个版本，3D 画面仍可用兼容显卡渲染。
-- [独立显卡版（仅 NVIDIA CUDA，AMD 独显不能用）](https://github.com/xcsdzhx/AYAKA/releases/download/v1.2.1/AYAKA_1.2.1_NVIDIA_CUDA_Windows_x64.zip)：需要支持 CUDA 13 的 NVIDIA 显卡及驱动。安装器从 PyTorch 官方下载校验过的 cuda 依赖，合计约 2.28 GB，通过 CUDA 测试后才完成安装。
+- [CPU 推理版（无独立显卡下这个，含绫华音色）](https://github.com/xcsdzhx/AYAKA/releases/download/v1.2.1/AYAKA_1.2.1_CPU_With_Ayaka_Voice_Windows_x64.zip)：语音由 CPU 推理，首次下载约 2.44 GB。AMD 独显也选这个版本，3D 画面仍可用兼容显卡渲染。
+- [独立显卡版（仅 NVIDIA CUDA，AMD 独显不能用；含绫华音色）](https://github.com/xcsdzhx/AYAKA/releases/download/v1.2.1/AYAKA_1.2.1_NVIDIA_With_Ayaka_Voice_Windows_x64.zip)：需要支持 CUDA 13 的 NVIDIA 显卡及驱动。CUDA 依赖取自 PyTorch 官方，首次下载总量约 4.36 GB。
 
-解压到新文件夹，双击 `Install_AYAKA.bat`，安装成功后打开 `AYAKA/Start_AYAKA.bat`。不需要另装 Python 或 Node.js。专属角色、贴图和音色需另备获准使用的素材；谈心仍需选择自己的 AI 后端。旧版组件下载及相关说明见 [v1.2.1 发布页](https://github.com/xcsdzhx/AYAKA/releases/tag/v1.2.1)。
+解压到新文件夹，双击 `Install_AYAKA.bat`。两版都会自动下载、校验并安装神里绫华音色、配套配置和中文 BERT；无需手动下载素材分卷或另装 Python。安装完成后双击 `AYAKA/Start_AYAKA.bat`。
+
+已有旧版语音运行环境、只缺音色的人可以用 [旧安装补齐音色（CPU / NVIDIA 通用）](https://github.com/xcsdzhx/AYAKA/releases/download/v1.2.1/AYAKA_1.2.1_Voice_Assets_Repair_Windows_x64.zip)。把补齐包的文件放到现有 `Start_AYAKA.bat` 同一层，运行 `Install_Voice_Assets.bat`。它会保留已配置的其他音色、密钥和存档。
+
+原版神里绫华 PMX 和贴图仍需另备获准使用的素材；谈心需要自己的 AI 后端。历史组件见 [v1.2.1 发布页](https://github.com/xcsdzhx/AYAKA/releases/tag/v1.2.1)。
 
 如果需要开发源码，可以按以下方式启动：
 

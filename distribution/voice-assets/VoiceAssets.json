@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "tag": "v1.2.1",
+  "bundles": [
+    {
+      "id": "Voice",
+      "bytes": 702187864,
+      "sha256": "9cd16e76f00d8a48f63b6e25cbaef67cf0137eb5a4a174b063c1bb5aa3f66da9",
+      "archive": "AYAKA_1.2.1_AyakaVoice_Assets.zip",
+      "parts": [
+        {
+          "name": "AYAKA_1.2.1_AyakaVoice_Assets.zip.part01",
+          "sha256": "104cd575c177afdc3082fa573696cd16df4d5820e13468893c2ffbec59cc8b4f",
+          "bytes": 167772160
+        },
+        {
+          "name": "AYAKA_1.2.1_AyakaVoice_Assets.zip.part02",
+          "sha256": "e27cd44c508f7be3fd0508ffcad80781c1d0eec6c12083891e71acb122fb96af",
+          "bytes": 167772160
+        },
+        {
+          "name": "AYAKA_1.2.1_AyakaVoice_Assets.zip.part03",
+          "sha256": "6a061075b66d6a5d35e727c4f93b7a7d497a95ddb908c51eeb13f279a5d537fa",
+          "bytes": 167772160
+        },
+        {
+          "name": "AYAKA_1.2.1_AyakaVoice_Assets.zip.part04",
+          "sha256": "2f6a8d281e402dca332cdc95009c2c5dd550aa83b9924f84f4e5c7398aad42b4",
+          "bytes": 167772160
+        },
+        {
+          "name": "AYAKA_1.2.1_AyakaVoice_Assets.zip.part05",
+          "sha256": "041b29e5537614cc3e4aae9be490a8a96467dff1336dd797cc2b525803bb6ba0",
+          "bytes": 31099224
+        }
+      ],
+      "files": [
+        {
+          "sha256": "f85a7352b726c90d5835d2a90169dd0a14ec6a072a3cce98d1c17235e5397173",
+          "path": "Genshin_bert/models/Genshin_bert_v23.pth",
+          "bytes": 728871350
+        },
+        {
+          "sha256": "3fc7e5200779aa961598008656fee8e36676dc3dc41fff3bae6487fcd7e57f35",
+          "path": "Genshin_bert/models/config_new.json",
+          "bytes": 3972
+        },
+        {
+          "sha256": "81f2e5521e693a2eab94d1805942c75b7eba96a6372d00973e308b847a812b91",
+          "path": "VOICE-ASSETS-SOURCES.md",
+          "bytes": 1143
+        }
+      ]
+    },
+    {
+      "id": "BERT",
+      "bytes": 1379247606,
+      "sha256": "15dd49d3299ead3227901c4f6253aa4a7730e6f106ab9757279744447ad8a6a1",
+      "archive": "AYAKA_1.2.1_ChineseBERT_Assets.zip",
+      "parts": [
+        {
+          "name": "AYAKA_1.2.1_ChineseBERT_Assets.zip.part01",
+          "sha256": "c13f856d22c6f3182fa43f93a7d38489cc4b7c393b272c789e8a153aea662c01",
+          "bytes": 167772160
+        },
+        {
+          "name": "AYAKA_1.2.1_ChineseBERT_Assets.zip.part02",
+          "sha256": "c47fa95c0dc9b4fa3a30139c9e7059e8f0037348c626cc7de09f73fb43031302",
+          "bytes": 167772160
+        },
+        {
+          "name": "AYAKA_1.2.1_ChineseBERT_Assets.zip.part03",
+          "sha256": "78dececd45e162771775d0b16ef7c9e9bcd16af43ace5f09138dff45b6b8b0e3",
+          "bytes": 167772160
+        },
+        {
+          "name": "AYAKA_1.2.1_ChineseBERT_Assets.zip.part04",
+          "sha256": "ae83d4d8d892b0f7a59639809e48e9d1e836b7c5b8b202f1475da68010cdbb93",
+          "bytes": 167772160
+        },
+        {
+          "name": "AYAKA_1.2.1_ChineseBERT_Assets.zip.part05",
+          "sha256": "7fd5bd55fcd50181a9598b2e2f1af6636040ff83c5269b5ae7035106d81726a0",
+          "bytes": 167772160
+        },
+        {
+          "name": "AYAKA_1.2.1_ChineseBERT_Assets.zip.part06",
+          "sha256": "7667b9a2d0614636eb1f951a7d57f4687cb2cbb064bf6a79c4c561ef2216ee8e",
+          "bytes": 167772160
+        },
+        {
+          "name": "AYAKA_1.2.1_ChineseBERT_Assets.zip.part07",
+          "sha256": "625f76076c69ba3864a23551447c94675681083591f8769e70ba486c80f6b091",
+          "bytes": 167772160
+        },
+        {
+          "name": "AYAKA_1.2.1_ChineseBERT_Assets.zip.part08",
+          "sha256": "0e1786126f861b78eeacbe0750c71d274aa21ee71d6cd7da9ca2a57180fdf072",
+          "bytes": 167772160
+        },
+        {
+          "name": "AYAKA_1.2.1_ChineseBERT_Assets.zip.part09",
+          "sha256": "f9e4edb624df712ddc98a2a6a5f990ffd67cfad976901ba45339af3df25da7ce",
+          "bytes": 37070326
+        }
+      ],
+      "files": [
+        {
+          "sha256": "4ac62d49144d770c5ca9a5d1d3039c4995665a080febe63198189857c6bd11cd",
+          "path": "Genshin_bert/bert/chinese-roberta-wwm-ext-large/pytorch_model.bin",
+          "bytes": 1306484351
+        },
+        {
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "path": "Genshin_bert/bert/chinese-roberta-wwm-ext-large/LICENSE-Apache-2.0.txt",
+          "bytes": 11358
+        },
+        {
+          "sha256": "37e3c3d8d583fa43b699166ecc69944f1c0508290d47dc54bb640425b5900531",
+          "path": "Genshin_bert/bert/chinese-roberta-wwm-ext-large/HFL-model-card.md",
+          "bytes": 2068
+        }
+      ]
+    }
+  ]
+}

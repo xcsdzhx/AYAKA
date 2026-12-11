@@ -1,0 +1,9 @@
+AYAKA v1.2.1：旧安装补齐神里绫华音色
+
+已装好 CPU 或独显运行环境的话，不必重装游戏。
+1. 先关闭旧的游戏和 Ayaka Voice 窗口。
+2. 把此包内文件放在现有安装的 Start_AYAKA.bat 同一层。
+3. 双击 Install_Voice_Assets.bat。它会从 GitHub 下载并校验绫华音色、对应配置和中文 BERT，已正确安装的部分会跳过。断线后可以重新运行继续。
+4. 显示 Ayaka voice and Chinese BERT are ready 后，重新启动 Start_AYAKA.bat。游戏默认使用神里绫华。
+
+不会替换不同的本地音色、角色模型、API 设置或存档。如果提示缺 Python，需要先使用对应的 CPU 或独显安装包。
